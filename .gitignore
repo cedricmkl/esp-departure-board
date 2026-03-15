@@ -1,0 +1,6 @@
+/target
+.cargo/config.toml
+.direnv
+.claude/settings.local.json
+.embuild
+

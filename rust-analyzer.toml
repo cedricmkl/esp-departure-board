@@ -1,0 +1,2 @@
+[cargo]
+target = "xtensa-esp32-espidf"

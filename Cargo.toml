@@ -1,0 +1,42 @@
+[package]
+name = "esp-timetable"
+version = "0.1.0"
+authors = ["Cedric"]
+edition = "2021"
+resolver = "2"
+
+[lib]
+name = "esp_timetable"
+harness = true
+
+[[bin]]
+name = "esp-timetable"
+harness = false
+required-features = ["esp"]
+
+[features]
+default = ["esp"]
+esp = [] # marker to gate the bin target; use `cargo test-host` to skip it
+
+[profile.release]
+opt-level = "s"
+
+[profile.dev]
+debug = true
+opt-level = "z"
+
+[dependencies]
+log = "0.4"
+anyhow = "1"
+serde = { version = "1", default-features = false, features = ["derive"] }
+serde_json = { version = "1", default-features = false, features = ["alloc"] }
+
+[target.'cfg(target_os = "espidf")'.dependencies]
+esp-idf-svc = "0.52"
+i2c-character-display = "0.5"
+
+[build-dependencies]
+embuild = { version = "0.33", features = ["espidf"] }
+
+[dev-dependencies]
+mockall = "0.13"

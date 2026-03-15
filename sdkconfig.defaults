@@ -1,0 +1,5 @@
+# Rust often needs a bit of extra main task stack size compared to C (default is 3584)
+CONFIG_MAIN_TASK_STACK_SIZE=8192
+
+# Enable WiFi
+CONFIG_ESP_WIFI_ENABLED=y

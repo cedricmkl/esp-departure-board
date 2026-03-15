@@ -1,0 +1,21 @@
+[build]
+target = "xtensa-esp32-espidf"
+# Disable sccache — Unix socket path too long for ESP-IDF builds
+rustc-wrapper = ""
+
+[target.xtensa-esp32-espidf]
+linker = "ldproxy"
+runner = "espflash flash --monitor"
+
+[unstable]
+build-std = ["std", "panic_abort"]
+
+[env]
+MCU = "esp32"
+# ESP-IDF version
+ESP_IDF_VERSION = "v5.3.2"
+# WiFi credentials — fill these in and save as config.toml
+WIFI_SSID = "your-ssid-here"
+WIFI_PASS = "your-password-here"
+# Station ID from transport.opendata.ch
+STATION_ID = "8507000"
