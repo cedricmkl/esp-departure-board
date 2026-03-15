@@ -1,41 +1,21 @@
 # ESP32 Timetable Display
 
-Rust firmware for an ESP32 that fetches live departures from [transport.opendata.ch](https://transport.opendata.ch) and shows them on an I2C LCD. Built with `esp-idf-svc` (std approach).
+Your own real-time public transport departure board powered by ESP32 and Rust.
 
-### Transport
+Fetches live departures from [transport.opendata.ch](https://transport.opendata.ch) and displays them on a small LCD — like a personal SBB/BVB departure monitor on your desk.
 
-The `TransportProvider` trait abstracts the data source:
-
-```rust
-pub trait TransportProvider {
-    fn fetch_stationboard(&self, query: &StationboardQuery) -> Result<Vec<Departure>>;
-    fn search_stations(&self, name: &str) -> Result<Vec<Station>>;
-}
-```
-
-**Implementations:**
-- `OpenDataChProvider` — fetches live data from the Swiss public transport API via HTTP
-
-### Display
-
-The `DepartureDisplay` trait abstracts the output:
-
-```rust
-pub trait DepartureDisplay {
-    fn show_departures(&mut self, departures: &[Departure], now_minutes: i64) -> Result<()>;
-    fn show_error(&mut self, msg: &str) -> Result<()>;
-    fn show_status(&mut self, msg: &str) -> Result<()>;
-}
-```
-
-**Implementations:**
-- `LcdDisplay` — 16x2 or 20x4 HD44780 LCD via I2C (PCF8574T backpack)
-
-LCD output example (16 cols):
 ```
 T6 Wabern     2m
 B30 Bern HB   8m
 ```
+
+## Features
+
+- **Live departures** — train, tram, bus, ship, and cableway schedules updated every 30 seconds
+- **Smart formatting** — destination names are intelligently abbreviated to fit the display
+- **Configurable** — station, refresh interval, LCD size, and transport mode filters via NVS flash
+- **Auto-reconnect** — recovers gracefully from WiFi drops
+- **Time-synced** — uses SNTP so "minutes until departure" is always accurate
 
 ## Hardware
 
@@ -61,6 +41,8 @@ cargo install espup ldproxy espflash
 espup install
 . $HOME/export-esp.sh   # add to shell profile
 ```
+
+A Nix flake is included — `nix develop` provides all build dependencies.
 
 ### Configuration
 
@@ -96,3 +78,13 @@ cargo test-host               # alias defined in .cargo/config.toml
 - **Blank LCD**: Use 5V (`VIN`), adjust the contrast potentiometer on the I2C module
 - **Wrong I2C address**: Some modules use `0x3F` instead of `0x27` — scan with a loop over `0x03..=0x77`
 - **Permission denied on `/dev/ttyUSB0`**: `sudo usermod -a -G dialout $USER`, then re-login
+
+## Roadmap
+
+- [ ] **German transport data** — support [v6.db.transport.rest](https://v6.db.transport.rest) as an alternative data source for Deutsche Bahn departures
+- [ ] **OLED display support** — add support for SSD1306 and other OLED screens alongside the current HD44780 LCD
+- [ ] **Web flasher** — a website to flash the firmware directly from the browser (no toolchain needed)
+- [ ] **Web configuration interface** — configure WiFi, station, and display settings from a browser served by the ESP32
+- [ ] **Advanced styling** — configurable display layouts, custom line formats, and theming
+- [ ] **Multi-station support** — cycle through or configure multiple stations (e.g. home stop + work stop)
+- [ ] **Delay & disruption alerts** — visual indicators when a departure has significant delay or is cancelled
